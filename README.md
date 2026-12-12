@@ -15,6 +15,9 @@ Estos proyectos están en **BETA**. Pueden contener errores, comportarse mal o a
 | 3 | `tasklite` | Python CLI | Gestor de tareas simple con JSON (estilo minimalista) |
 | 4 | `marksite` | Python | Convierte Markdown a un sitio HTML estático simple |
 | 5 | `snippetbox` | Bash + Python | Caja de snippets/comandos con búsqueda rápida en terminal |
+| 6 | `habits` | Python | Tracker de hábitos diarios (racha/total) |
+| 7 | `focus-timer` | Python | Pomodoro/focus timer en terminal |
+| 8 | `expense-tracker` | Python | Registro de gastos personales (CSV + resumen) |
 
 ## Notas
 
