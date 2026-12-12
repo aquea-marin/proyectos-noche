@@ -19,6 +19,14 @@ Estos proyectos están en **BETA**. Pueden contener errores, comportarse mal o a
 | 7 | `focus-timer` | Python | Pomodoro/focus timer en terminal |
 | 8 | `expense-tracker` | Python | Registro de gastos personales (CSV + resumen) |
 
+## Instalación (clonar)
+```bash
+git clone https://github.com/aquea-marin/proyectos-noche.git
+cd proyectos-noche
+./install.sh
+```
+Requisitos básicos: `python3`, `git` (bash). Si falta algo el instalador pregunta: `Te faltó X cosas. ¿Te las instalo? [Y/n]`.
+
 ## Notas
 
 - Fecha de creación: **2026-12-03 00:40 (CET)**.
