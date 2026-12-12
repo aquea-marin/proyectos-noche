@@ -32,6 +32,8 @@ def cmd_add(args):
         "text": args.text,
         "done": False,
         "tag": args.tag or "",
+        "priority": getattr(args, "priority", "med"),
+        "due": getattr(args, "due", ""),
         "created": dt.datetime.now().isoformat(timespec="seconds"),
     }
     data["tasks"].append(task)
@@ -44,12 +46,16 @@ def cmd_list(args):
         tasks = [t for t in tasks if not t["done"]]
     if args.tag:
         tasks = [t for t in tasks if t.get("tag") == args.tag]
+    prio = {"high":0,"med":1,"low":2}
+    tasks = sorted(tasks, key=lambda t:(t.get("done",False), prio.get(t.get("priority","med"),1), t.get("id",0)))
     if not tasks:
         print("No hay tareas."); return
     for t in tasks:
         mark = "x" if t["done"] else " "
         tag = f" @{t['tag']}" if t.get("tag") else ""
-        print(f"[{mark}] {t['id']:>3}  {t['text']}{tag}")
+        p = t.get('priority','med'); ptxt = f" !{p}" if p!='med' else ""
+        due = f" (vence:{t['due']})" if t.get('due') else ""
+        print(f"[{mark}] {t['id']:>3}{ptxt}  {t['text']}{tag}{due}")
 
 def find(tasks, tid):
     for t in tasks:
@@ -71,14 +77,28 @@ def cmd_clear(args):
     data = load(); data["tasks"] = [t for t in data["tasks"] if not t["done"]]
     save(data); print("Tareas completadas limpiadas.")
 
+def cmd_export(args):
+    data = load()
+    if args.format == 'json':
+        print(json.dumps(data, ensure_ascii=False, indent=2)); return
+    # markdown
+    print('# Tareas')
+    for t in data['tasks']:
+        mark = 'x' if t.get('done') else ' '
+        tag = f" @{t['tag']}" if t.get('tag') else ''
+        due = f" (vence:{t['due']})" if t.get('due') else ''
+        pr = f" !{t.get('priority','med')}" if t.get('priority','med')!='med' else ''
+        print(f"- [{mark}] {t['text']}{tag}{pr}{due}")
+
 def main():
     p = argparse.ArgumentParser(prog="tasklite", description="Gestor de tareas minimalista")
     sub = p.add_subparsers(dest="cmd", required=True)
-    a = sub.add_parser("add"); a.add_argument("text"); a.add_argument("--tag", "-t"); a.set_defaults(fn=cmd_add)
+    a = sub.add_parser("add"); a.add_argument("text"); a.add_argument("--tag", "-t"); a.add_argument("--priority","-p", choices=["low","med","high"], default="med"); a.add_argument("--due"); a.set_defaults(fn=cmd_add)
     l = sub.add_parser("list"); l.add_argument("--all","-a", action="store_true"); l.add_argument("--tag","-t"); l.set_defaults(fn=cmd_list)
     d = sub.add_parser("done"); d.add_argument("id", type=int); d.set_defaults(fn=cmd_done)
     r = sub.add_parser("rm"); r.add_argument("id", type=int); r.set_defaults(fn=cmd_rm)
     c = sub.add_parser("clear"); c.set_defaults(fn=cmd_clear)
+    e = sub.add_parser("export"); e.add_argument("--format", choices=["json","md"], default="md"); e.set_defaults(fn=cmd_export)
     args = p.parse_args(); args.fn(args)
 
 if __name__ == "__main__":
